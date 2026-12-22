@@ -120,6 +120,7 @@ export function activateHeldItem(kart, karts, track, hazards, audio, triggerBann
     kart.boostPower = 1.34;
     kart.speed = Math.max(kart.speed, kart.maxSpeed * 1.24);
     if (kart.isPlayer) {
+      kart.screenShake = Math.max(kart.screenShake || 0, 0.45);
       if (audio) audio.playBoostWhooshSound();
       if (triggerBanner) triggerBanner('TURBO PEPPER!', 'MAXIMUM AFTERBURNER BOOST', 1.2);
     }

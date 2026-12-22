@@ -815,3 +815,19 @@ body {
   color: #fef08a;
   font-weight: 900;
 }
+
+.hud-banner.final-lap-pulse {
+  animation: finalLapBannerPulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes finalLapBannerPulse {
+  0% {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 14px rgba(251, 191, 36, 0.45);
+    border-color: rgba(251, 191, 36, 0.75);
+  }
+  100% {
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 28px rgba(245, 158, 11, 0.95);
+    border-color: #fef08a;
+  }
+}
+
