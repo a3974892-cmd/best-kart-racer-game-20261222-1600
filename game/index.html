@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lantern Grand Prix</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="race-canvas" width="1280" height="720" aria-label="Lantern Grand Prix race viewport"></canvas>
+
+    <!-- In-Race HUD Overlay -->
+    <div id="race-hud" class="hud-layer hidden">
+      <div class="hud-top-bar">
+        <div id="hud-position-card" class="hud-card pos-card">
+          <div class="pos-label">POS</div>
+          <div id="hud-position-value" class="pos-number">1<span id="hud-position-suffix" class="pos-suffix">ST</span></div>
+          <div class="pos-total">/ 8 KARTS</div>
+        </div>
+
+        <div id="hud-lap-card" class="hud-card lap-card">
+          <div class="hud-kicker">CIRCUIT PROGRESS</div>
+          <div id="hud-lap-value" class="lap-main">LAP 1/3</div>
+          <div id="hud-track-name" class="track-pill">Canyon Sunset</div>
+        </div>
+
+        <div id="hud-item-card" class="hud-card item-card" title="Press Space / E or Click to Use Item">
+          <div class="hud-kicker">HELD ITEM <span class="key-badge">SPACE / E</span></div>
+          <div id="hud-item-slot" class="item-slot empty">
+            <span id="hud-item-icon" class="item-icon">--</span>
+            <div class="item-meta">
+              <div id="hud-item-name" class="item-name">NO ITEM</div>
+              <div id="hud-item-desc" class="item-desc">Drive through glowing item cubes</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hud-timer-card" class="hud-card timer-card">
+          <div class="timer-row">
+            <span class="timer-label">TIME</span>
+            <span id="hud-time-total" class="timer-val">00:00.00</span>
+          </div>
+          <div class="timer-row">
+            <span class="timer-label">LAP</span>
+            <span id="hud-time-lap" class="timer-val">00:00.00</span>
+          </div>
+          <div class="timer-row best">
+            <span class="timer-label">BEST</span>
+            <span id="hud-time-best" class="timer-val">--:--.--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Countdown / Event Banner -->
+      <div id="hud-banner" class="hud-banner hidden">
+        <div id="hud-banner-main" class="banner-main">3</div>
+        <div id="hud-banner-sub" class="banner-sub">GET READY ON THE GRID</div>
+      </div>
+
+      <!-- Left Live Standings -->
+      <div id="hud-standings-panel" class="hud-standings">
+        <div class="standings-title">LIVE STANDINGS</div>
+        <ol id="hud-standings-list" class="standings-list"></ol>
+      </div>
+
+      <!-- Top-Right Quick Action Pills -->
+      <div class="hud-quick-actions">
+        <button id="btn-mute" type="button" class="quick-btn" title="Toggle Audio (M)">SOUND: ON (M)</button>
+        <button id="btn-pause" type="button" class="quick-btn" title="Pause Race (P)">PAUSE (P)</button>
+        <button id="btn-restart" type="button" class="quick-btn" title="Restart Race (R)">RESTART (R)</button>
+      </div>
+
+      <!-- On-Screen Touch / Pointer Controls -->
+      <div id="touch-controls" class="touch-controls">
+        <div class="touch-cluster left-cluster">
+          <button id="touch-left" type="button" class="touch-btn" data-action="left">&#9664; LEFT</button>
+          <button id="touch-right" type="button" class="touch-btn" data-action="right">RIGHT &#9654;</button>
+        </div>
+        <div class="touch-cluster right-cluster">
+          <button id="touch-item" type="button" class="touch-btn item-btn" data-action="item">USE ITEM</button>
+          <button id="touch-drift" type="button" class="touch-btn drift-btn" data-action="drift">DRIFT</button>
+          <button id="touch-brake" type="button" class="touch-btn brake-btn" data-action="brake">BRAKE</button>
+          <button id="touch-gas" type="button" class="touch-btn gas-btn" data-action="gas">GAS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title / Menu Screen -->
+    <div id="title-screen" class="overlay-screen">
+      <div class="title-panel">
+        <div class="title-header">
+          <div class="championship-badge">ARCADE CHAMPIONSHIP CIRCUIT</div>
+          <h1 class="game-title">LANTERN GRAND PRIX</h1>
+          <p class="game-subtitle">High-Speed Pseudo-3D Kart Racing &bull; Drift Boosts &bull; Shortcuts &bull; 8-Kart Grid</p>
+        </div>
+
+        <div class="menu-columns">
+          <div class="menu-section">
+            <h2 class="section-heading">1. SELECT CIRCUIT</h2>
+            <div class="track-cards">
+              <button id="track-btn-canyon" type="button" class="track-card active" data-track="canyon">
+                <div class="track-card-swatch canyon-swatch">
+                  <span class="swatch-tag">DESERT DUSK</span>
+                  <span class="swatch-shortcut">Shortcut: Red Mesa Cut</span>
+                </div>
+                <div class="track-card-body">
+                  <div class="track-card-title">Canyon Sunset</div>
+                  <div class="track-card-desc">Sweeping desert hairpins, sandstone arches, glowing paper lanterns &amp; high-speed canyon crests.</div>
+                </div>
+              </button>
+
+              <button id="track-btn-harbor" type="button" class="track-card" data-track="harbor">
+                <div class="track-card-swatch harbor-swatch">
+                  <span class="swatch-tag">NIGHT WATERFRONT</span>
+                  <span class="swatch-shortcut">Shortcut: Pier Crane Dock</span>
+                </div>
+                <div class="track-card-body">
+                  <div class="track-card-title">Neon Harbor</div>
+                  <div class="track-card-desc">Midnight container piers, neon crane gantries, technical S-curves &amp; harbor boardwalk boosts.</div>
+                </div>
+              </button>
+            </div>
+
+            <h2 class="section-heading">2. SELECT CLASS DIFFICULTY</h2>
+            <div class="difficulty-row">
+              <button id="diff-btn-casual" type="button" class="diff-btn active" data-diff="casual">
+                <span class="diff-name">CASUAL 100cc</span>
+                <span class="diff-note">Forgiving corners &amp; generous comeback items</span>
+              </button>
+              <button id="diff-btn-pro" type="button" class="diff-btn" data-diff="pro">
+                <span class="diff-name">PRO 150cc</span>
+                <span class="diff-note">Faster apex speeds &amp; aggressive AI rivals</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-section info-column">
+            <h2 class="section-heading">CONTROLS &amp; ITEMS</h2>
+            <div class="controls-grid">
+              <div class="ctrl-item"><span class="ctrl-key">W / &uarr;</span><span>Accelerate</span></div>
+              <div class="ctrl-item"><span class="ctrl-key">S / &darr;</span><span>Brake / Reverse</span></div>
+              <div class="ctrl-item"><span class="ctrl-key">A D / &larr; &rarr;</span><span>Steer Kart</span></div>
+              <div class="ctrl-item"><span class="ctrl-key">SHIFT</span><span>Power-Drift Boost</span></div>
+              <div class="ctrl-item"><span class="ctrl-key">SPACE / E</span><span>Fire Held Item</span></div>
+              <div class="ctrl-item"><span class="ctrl-key">P / M / R</span><span>Pause / Mute / Restart</span></div>
+            </div>
+
+            <div class="items-legend">
+              <div class="legend-item"><span class="legend-badge pepper">PEPPER</span><span>Twin-flame turbo burst + off-road immunity</span></div>
+              <div class="legend-item"><span class="legend-badge shield">SHIELD</span><span>Energy bubble blocks 1 oil hit or lightning</span></div>
+              <div class="legend-item"><span class="legend-badge oil">OIL SLICK</span><span>Drops hazard behind you that spins out rivals</span></div>
+              <div class="legend-item"><span class="legend-badge bell">THUNDER</span><span>Strikes all karts ahead with slowing lightning</span></div>
+            </div>
+
+            <button id="btn-start-race" type="button" class="start-race-btn">
+              START GRAND PRIX <span class="enter-hint">[ENTER]</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay-screen hidden">
+      <div class="modal-card">
+        <div class="championship-badge">RACE PAUSED</div>
+        <h2 class="modal-title">PIT STOP MENU</h2>
+        <p class="modal-subtitle">Press <strong>P</strong>, <strong>Esc</strong>, or click below to continue racing.</p>
+        <div class="modal-actions">
+          <button id="btn-resume-race" type="button" class="primary-btn">RESUME RACE [P]</button>
+          <button id="btn-pause-restart" type="button" class="secondary-btn">RESTART CIRCUIT [R]</button>
+          <button id="btn-pause-menu" type="button" class="secondary-btn">RETURN TO TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finish / Results Screen -->
+    <div id="results-screen" class="overlay-screen hidden">
+      <div class="results-panel">
+        <div class="checkered-ribbon"></div>
+        <div class="results-header">
+          <div id="results-trophy-badge" class="trophy-badge">GRAND PRIX FINISH</div>
+          <h2 id="results-headline" class="results-title">1ST PLACE VICTORY!</h2>
+          <p id="results-subline" class="results-subtitle">Canyon Sunset &bull; 3 Laps Completed</p>
+        </div>
+
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>POS</th>
+              <th>DRIVER</th>
+              <th>KART</th>
+              <th>TOTAL TIME</th>
+              <th>BEST LAP</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+
+        <div class="results-actions">
+          <button id="btn-race-again" type="button" class="primary-btn">RACE AGAIN [ENTER]</button>
+          <button id="btn-change-track" type="button" class="secondary-btn">CHANGE TRACK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
